@@ -20,8 +20,11 @@ export default function useScrollReveal(dep) {
     ).filter((el) => !el.classList.contains("hero"));
     if (!els.length) return;
 
+    // Сначала измеряем все секции. Не скрываем уже нарисованный первый экран.
+    const belowFold = els.filter((el) => el.getBoundingClientRect().top >= window.innerHeight);
+    if (!belowFold.length) return;
     document.documentElement.classList.add("reveal-ready");
-    els.forEach((el) => el.classList.add("reveal"));
+    belowFold.forEach((el) => el.classList.add("reveal"));
 
     const io = new IntersectionObserver(
       (entries, obs) => {
@@ -32,22 +35,14 @@ export default function useScrollReveal(dep) {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0, rootMargin: "0px 0px 20px 0px" }
     );
 
-    els.forEach((el) => io.observe(el));
-
-    // Подстраховка: элементы, уже видимые на первом экране, показать сразу
-    const raf = requestAnimationFrame(() => {
-      els.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.9) el.classList.add("is-visible");
-      });
-    });
-
+    belowFold.forEach((el) => io.observe(el));
     return () => {
-      cancelAnimationFrame(raf);
       io.disconnect();
+      belowFold.forEach((el) => el.classList.remove("reveal", "is-visible"));
+      document.documentElement.classList.remove("reveal-ready");
     };
   }, [dep]);
 }

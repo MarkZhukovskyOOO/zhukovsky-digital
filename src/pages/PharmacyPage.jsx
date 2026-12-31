@@ -10,6 +10,7 @@ import narodnayaHome from "../assets/figma/narodnaya-glavnaya.webp";
 import narodnayaPharmacies from "../assets/figma/narodnaya-apteki.webp";
 import narodnayaMobileProduct from "../assets/figma/narodnaya-m-tovar.webp";
 import { openPharmacyLead, PHARMACY_PATH } from "../lib/pharmacyLead.js";
+import { PROJECT_SITES } from "../lib/projectSites.js";
 import { track } from "../lib/track.js";
 import "./PharmacyPage.css";
 
@@ -17,9 +18,6 @@ const IMPLEMENTATION = "1 900 000 ₽";
 const SUPPORT = "40 000 ₽";
 const GROWTH = "110 000 ₽";
 const GENERAL_SITE_APP = "1 700 000 ₽";
-
-const ADONIS_SITE = "https://new.aptekadonis.ru/";
-const NARODNAYA_SITE = "https://аптеканародная.рф/";
 
 const FAQ = [
   {
@@ -105,11 +103,10 @@ function LiveLink({ href, project, children }) {
       className="btn btn-ghost"
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => track("pharmacy_live_site_click", {
-        page_path: PHARMACY_PATH,
-        place: "case",
-        project,
-      })}
+      onClick={() => {
+        track("pharmacy_live_site_click", { place: "case", project });
+        track("case_external_click", { place: "pharmacy", case_slug: project });
+      }}
     >
       {children}
     </a>
@@ -295,7 +292,7 @@ export default function PharmacyPage() {
             </div>
             <div className="ph-actions">
               <CaseLink to="/case/adonis/" place="case" className="btn btn-primary">Открыть подробный кейс</CaseLink>
-              <LiveLink href={ADONIS_SITE} project="adonis">Посмотреть работающий сайт</LiveLink>
+              <LiveLink href={PROJECT_SITES.adonis} project="adonis">Посмотреть работающий сайт</LiveLink>
               <DemoButton place="case" variant="btn btn-ghost">Показать такое решение на созвоне</DemoButton>
             </div>
 
@@ -323,7 +320,7 @@ export default function PharmacyPage() {
               </div>
               <div className="ph-actions">
                 <CaseLink to="/case/narodnaya/" place="case">Открыть кейс «Аптека Народная»</CaseLink>
-                <LiveLink href={NARODNAYA_SITE} project="narodnaya">Открыть аптеканародная.рф</LiveLink>
+                <LiveLink href={PROJECT_SITES.narodnaya} project="narodnaya">Открыть аптеканародная.рф</LiveLink>
               </div>
             </div>
           </div>

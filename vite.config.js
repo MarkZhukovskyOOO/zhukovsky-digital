@@ -41,7 +41,7 @@ function preloadHeroFonts() {
               `<link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin>`
           )
           .join("");
-        return html.replace("</head>", `${links}</head>`);
+        return html.replace('<meta charset="UTF-8" />', (meta) => meta + links);
       },
     },
   };

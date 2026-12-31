@@ -1,21 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
-import { serviceSlugFromPath, track } from "../lib/track.js";
+import { Link } from "react-router-dom";
+import { CONTACTS } from "../lib/contacts.js";
 import footerMotion from "../assets/figma/footer-motion.webp";
 import "./Footer.css";
-
-const CONTACTS = [
-  {
-    label: "Почта",
-    value: "sales@zhukovsky-digital.com",
-    href: "mailto:sales@zhukovsky-digital.com",
-  },
-  { label: "Телефон", value: "+7 (918) 253-14-30", href: "tel:+79182531430" },
-  {
-    label: "Telegram",
-    value: "@Mark_Zhukovskiy",
-    href: "https://t.me/Mark_Zhukovskiy",
-  },
-];
 
 const NAV = [
   { label: "Аптечным сетям", to: "/industries/pharmacy/" },
@@ -25,7 +11,6 @@ const NAV = [
 ];
 
 export default function Footer({ slim = false }) {
-  const { pathname } = useLocation();
   return (
     <footer className="footer" id="contact-footer">
       {/* Фон: кадр Wrangle Motion + мягкие синие блобы */}
@@ -51,7 +36,7 @@ export default function Footer({ slim = false }) {
                   <a
                     href={c.href}
                     className="footer__contact-value"
-                    onClick={c.href.includes("t.me") ? () => track("telegram_click", { service_slug: serviceSlugFromPath(pathname), place: "footer" }) : undefined}
+                    data-place="footer"
                   >
                     {c.value}
                   </a>

@@ -5,7 +5,7 @@
 
 .faq__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 640px;
+  grid-template-columns: minmax(0, 1fr) min(56%, 640px);
   gap: 80px;
   align-items: start;
 }
@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 24px 0;
+  padding: 24px 5px 24px 0;
   text-align: left;
   font-size: 18px;
   font-weight: 400;
@@ -68,6 +68,10 @@
 .faq__item.is-open .faq__icon {
   transform: rotate(45deg);
 }
+.faq__a-wrap[inert] {
+  visibility: hidden;
+}
+
 .faq__a-wrap {
   display: grid;
   grid-template-rows: 0fr;

@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { track } from "../lib/track.js";
+import { PROJECT_SITES } from "../lib/projectSites.js";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Footer from "../components/Footer.jsx";
 import { AdonisBrowsers, AdonisMockup, NarodnayaBrowsers, NarodnayaPhones, OlympBrowsers, OlympPhones } from "../components/ProjectMockup.jsx";
@@ -196,6 +198,18 @@ export default function ProjectCasePage({ project }) {
             <span className="case-overline case-overline--brand">{data.eyebrow}</span>
             <h1 className="case-hero__title">{data.title}</h1>
             <p className="case-hero__lead">{data.lead}</p>
+            <a
+              className="case-head__action project-case__website"
+              href={PROJECT_SITES[project]}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("case_external_click", {
+                place: "case",
+                case_slug: project === "olympClinic" ? "olymp-clinic" : project,
+              })}
+            >
+              Открыть сайт клиента <span aria-hidden="true">↗</span>
+            </a>
             <ul className="case-chips" aria-label="Направления проекта">
               {data.tags.map((tag) => <li className="case-chip" key={tag}>{tag}</li>)}
             </ul>

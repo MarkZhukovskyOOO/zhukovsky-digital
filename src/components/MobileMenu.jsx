@@ -1,65 +1,61 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink } from "react-router-dom";
-import { serviceSlugFromPath, track } from "../lib/track.js";
+import { CONTACTS } from "../lib/contacts.js";
+import ThemeToggle from "./ThemeToggle.jsx";
 import { PHARMACY_PATH } from "../lib/pharmacyLead.js";
 import { publicPath } from "../seo.js";
 import "./MobileMenu.css";
 
-/* Полноэкранное мобильное меню (≤560) — по фреймам menu-mobile-*.
+/* Полноэкранное мобильное меню (≤1024) — по фреймам menu-mobile-*.
    Рендерится порталом в body: у хедера backdrop-filter, который
    делает его containing block для position: fixed. */
-export default function MobileMenu({ open, services, onClose, onContact }) {
+export default function MobileMenu({ trigger, services, onClose, onContact }) {
   const [servicesOpen, setServicesOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  /* Блокировка скролла body, пока меню открыто */
-  useEffect(() => {
-    if (!open) return;
+  /* Нативный dialog оставляет клавиатурный фокус в меню. Освобождаем
+     прокрутку до открытия следующего окна (например, формы). */
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const opener = trigger.current;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    dialog.showModal();
+    closeRef.current.focus({ preventScroll: true });
     return () => {
+      dialog.close();
       document.body.style.overflow = prev;
+      opener?.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [trigger]);
 
-  /* Закрытие по Escape + сброс аккордеона при закрытии */
+  /* При переходе на большой экран меню не должно блокировать сайт. */
   useEffect(() => {
-    if (!open) {
-      setServicesOpen(false);
-      return;
-    }
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!mounted) return null;
+    const desktop = window.matchMedia("(width > 1024px)");
+    desktop.addEventListener("change", onClose);
+    return () => desktop.removeEventListener("change", onClose);
+  }, [onClose]);
 
   return createPortal(
-    <div
-      className={`mmenu${open ? " is-open" : ""}`}
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="mmenu"
       aria-label="Меню"
-      aria-hidden={!open}
+      onCancel={onClose}
     >
       <div className="mmenu__top">
-        <Link to="/" className="mmenu__logo" onClick={onClose} tabIndex={open ? 0 : -1}>
+        <Link to="/" className="mmenu__logo" onClick={onClose}>
           Zhukovsky <span className="logo__accent">Digital</span>
         </Link>
+        <ThemeToggle />
         <button
+          ref={closeRef}
           type="button"
           className="mmenu__close"
           aria-label="Закрыть меню"
           onClick={onClose}
-          tabIndex={open ? 0 : -1}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
             <path d="M2 2l12 12M14 2 2 14" />
@@ -73,7 +69,6 @@ export default function MobileMenu({ open, services, onClose, onContact }) {
           end
           className={({ isActive }) => `mmenu__link${isActive ? " is-current" : ""}`}
           onClick={onClose}
-          tabIndex={open ? 0 : -1}
         >
           Аптечным сетям
         </NavLink>
@@ -81,7 +76,6 @@ export default function MobileMenu({ open, services, onClose, onContact }) {
           to="/cases/"
           className={({ isActive }) => `mmenu__link${isActive ? " is-current" : ""}`}
           onClick={onClose}
-          tabIndex={open ? 0 : -1}
         >
           Кейсы
         </NavLink>
@@ -91,7 +85,6 @@ export default function MobileMenu({ open, services, onClose, onContact }) {
           className={`mmenu__link mmenu__acc${servicesOpen ? " is-open" : ""}`}
           aria-expanded={servicesOpen}
           onClick={() => setServicesOpen((v) => !v)}
-          tabIndex={open ? 0 : -1}
         >
           Услуги
           <svg className="mmenu__chevron" width="12" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -114,7 +107,6 @@ export default function MobileMenu({ open, services, onClose, onContact }) {
           to="/company/"
           className={({ isActive }) => `mmenu__link${isActive ? " is-current" : ""}`}
           onClick={onClose}
-          tabIndex={open ? 0 : -1}
         >
           О студии
         </NavLink>
@@ -122,39 +114,29 @@ export default function MobileMenu({ open, services, onClose, onContact }) {
 
       <div className="mmenu__bottom">
         <div className="mmenu__contacts">
-          <div className="mmenu__contact">
-            <span className="mmenu__contact-label">Почта</span>
-            <a href="mailto:sales@zhukovsky-digital.com" tabIndex={open ? 0 : -1}>
-              sales@zhukovsky-digital.com
-            </a>
-          </div>
-          <div className="mmenu__contact">
-            <span className="mmenu__contact-label">Телефон</span>
-            <a href="tel:+79182531430" tabIndex={open ? 0 : -1}>+7 (918) 253-14-30</a>
-          </div>
-          <div className="mmenu__contact">
-            <span className="mmenu__contact-label">Telegram</span>
-            <a
-              href="https://t.me/Mark_Zhukovskiy"
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => track("telegram_click", { service_slug: serviceSlugFromPath(window.location.pathname), place: "menu" })}
-              tabIndex={open ? 0 : -1}
-            >
-              @Mark_Zhukovskiy
-            </a>
-          </div>
+          {CONTACTS.map(({ label, href, value }) => (
+            <div key={href} className="mmenu__contact">
+              <span className="mmenu__contact-label">{label}</span>
+              <a
+                href={href}
+                target={href.startsWith("https:") ? "_blank" : undefined}
+                rel={href.startsWith("https:") ? "noreferrer" : undefined}
+                data-place="menu"
+              >
+                {value}
+              </a>
+            </div>
+          ))}
         </div>
         <button
           type="button"
           className="btn btn-primary btn-block mmenu__cta"
           onClick={onContact}
-          tabIndex={open ? 0 : -1}
         >
           Обсудить проект
         </button>
       </div>
-    </div>,
+    </dialog>,
     document.body
   );
 }

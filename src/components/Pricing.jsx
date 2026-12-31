@@ -2,6 +2,7 @@ import "./Pricing.css";
 
 const PLANS = [
   {
+    service: "first-version",
     eyebrow: "Первая версия продукта",
     price: "от 700 000 ₽",
     term: "Сайт — от 30 рабочих дней; приложение — от 30 рабочих дней",
@@ -17,6 +18,7 @@ const PLANS = [
     featured: false,
   },
   {
+    service: "web-mobile",
     eyebrow: "Сайт и мобильное приложение",
     price: "от 1 700 000 ₽",
     term: "Срок: от 1,5 месяца",
@@ -34,6 +36,7 @@ const PLANS = [
     featured: true,
   },
   {
+    service: "network-platform",
     eyebrow: "Цифровая платформа для сети",
     price: "от 3 000 000 ₽",
     term: "Срок: от 3 месяцев; точный срок после оценки",
@@ -52,8 +55,11 @@ const PLANS = [
   },
 ];
 
-const openContactModal = () =>
-  window.dispatchEvent(new CustomEvent("open-contact-modal"));
+function openContactModal(plan) {
+  window.dispatchEvent(new CustomEvent("open-contact-modal", {
+    detail: { place: "pricing", service: plan.service, plan: plan.eyebrow },
+  }));
+}
 
 export default function Pricing() {
   return (
@@ -99,7 +105,7 @@ export default function Pricing() {
                 className={`btn btn-block plan__btn ${
                   plan.featured ? "btn-primary" : "btn-ghost"
                 }`}
-                onClick={openContactModal}
+                onClick={() => openContactModal(plan)}
               >
                 {plan.cta}
               </button>

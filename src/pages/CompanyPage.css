@@ -215,6 +215,8 @@
   color: var(--color-text-muted);
 }
 .company-contact-row__value {
+  overflow-wrap: anywhere;
+  min-width: 0;
   font-size: 20px;
   line-height: 28px;
   font-weight: 500;
@@ -265,7 +267,9 @@ a.company-contact-row__value:hover {
     row-gap: 12px;
   }
   .company-stat {
-    max-width: calc(50% - 16px);
+    width: fit-content;
+    min-width: calc(50% - 16px);
+    max-width: 100%;
     padding-right: 0;
   }
 
@@ -309,7 +313,7 @@ a.company-contact-row__value:hover {
   }
 
   .company-stat {
-    max-width: calc(50% - 12px);
+    min-width: calc(50% - 12px);
   }
 
   .company-principles {

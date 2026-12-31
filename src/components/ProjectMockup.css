@@ -81,7 +81,6 @@
   animation-iteration-count: infinite;
   animation-direction: alternate;
   animation-play-state: paused;
-  will-change: transform;
 }
 
 .mockup__shot.is-ready {
@@ -265,7 +264,6 @@
   animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   animation-iteration-count: infinite;
   animation-play-state: paused;
-  will-change: transform;
 }
 
 .olymp-phone:nth-child(1) .olymp-phone__screen img {
@@ -281,6 +279,7 @@
 }
 
 .olymp-phones.is-live .olymp-phone__screen img {
+  will-change: transform;
   animation-play-state: running;
 }
 

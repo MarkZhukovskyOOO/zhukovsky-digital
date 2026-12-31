@@ -47,9 +47,15 @@ export default function Services() {
         <div className="services__head">
           <div className="services__head-copy">
             <h2 className="section-title">Услуги</h2>
-            <Link className="services__link" to="/#services">
-              Все услуги
-            </Link>
+            <button
+              type="button"
+              className="services__link"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-contact-modal", {
+                detail: { place: "services" },
+              }))}
+            >
+              Помочь с выбором
+            </button>
           </div>
           <p className="services__intro">
             Берём продукт на любом этапе — от пустого документа до легаси,

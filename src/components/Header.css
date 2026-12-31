@@ -1,6 +1,6 @@
 /* ============================================================
    Header — по макету landing-1440 (100px, пилюли по центру)
-   Планшет ≤860: инлайн-меню (как dropdown-768), мобилка ≤560: бургер
+   До 1024px включительно меню открывается бургером.
    ============================================================ */
 .header {
   position: sticky;
@@ -178,7 +178,7 @@
   font-size: 16px;
 }
 
-/* --- Бургер (≤1000, когда меню уже не помещается в строку) --- */
+/* --- Бургер --- */
 .burger {
   display: none;
   flex-direction: column;
@@ -205,112 +205,86 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Ниже ~1024px правое «Аптечным сетям» уже не помещается рядом с меню.
-   Пункт остаётся в бургере. */
-@media (max-width: 1000px) {
+/* Общие размеры с .corner. Быстрые действия над шапкой, за её
+   пределами ничего не перекрывают при прокрутке. */
+@media (max-width: 1024px) {
+  :root {
+    --header-height: 100px;
+    --header-gutter: var(--gutter);
+    --header-gap: 8px;
+    --header-tools: calc(2 * var(--control-md) + var(--header-gap));
+  }
+
+  .header__inner {
+    height: var(--header-height);
+    padding-inline: var(--header-gutter);
+  }
+
   .header__nav,
   .header__pharmacy,
   .header__rule {
     display: none;
   }
+
+  .header__actions {
+    gap: var(--header-gap);
+  }
+
+  .header__cta {
+    margin-right: calc(var(--header-tools) + var(--header-gap));
+  }
+
   .burger {
     display: flex;
   }
 }
 
-/* ============================================================
-   Планшет ≤860 — хедер 72px
-   ============================================================ */
 @media (max-width: 860px) {
-  .header__inner {
-    height: 72px;
+  :root {
+    --header-height: 72px;
   }
-  .header__nav {
-    position: static;
-    transform: none;
-    margin-left: 20px;
-    gap: 4px;
-  }
-  .header__nav-link {
-    padding-inline: 8px;
-  }
-  .header__nav-icon {
-    display: none;
-  }
-  .header__actions {
-    gap: 12px;
-  }
+
   .header__cta {
     height: 40px;
     padding-inline: 18px;
     font-size: 14px;
   }
-
-  /* Дропдаун: одна колонка, слева под навигацией.
-     Навигация здесь статична, поэтому дропдаун считается от .header. */
-  .nav-drop {
-    top: calc(100% + 8px);
-    left: calc(var(--gutter) + 156px);
-    transform: translateY(-8px);
-    width: max-content;
-    min-width: 387px;
-    max-width: calc(100vw - var(--gutter) - 156px - 20px);
-    border-radius: var(--radius-md);
-    padding: 8px 17px;
-  }
-  .nav-drop::before {
-    top: -10px;
-    height: 10px;
-  }
-  .nav-drop.is-open {
-    transform: translateY(0);
-  }
-  .nav-drop__cols {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .nav-drop__col:last-child li:first-child .nav-drop__item {
-    border-top: 1px solid var(--color-border-subtle);
-  }
-  .nav-drop__item {
-    height: 44px;
-  }
 }
 
-/* Узкий планшет: полное имя логотипа рядом с меню и кнопкой */
 @media (max-width: 640px) {
   .logo {
     font-size: 16px;
   }
-  .header__nav {
-    margin-left: 12px;
-  }
+
   .header__cta {
     padding-inline: 12px;
   }
-  .header__actions {
-    gap: 8px;
-  }
 }
 
-/* ============================================================
-   Мобилка ≤560 — бургер + полноэкранное меню (MobileMenu)
-   ============================================================ */
 @media (max-width: 560px) {
-  .header__inner {
-    height: 60px;
+  :root {
+    --header-height: 60px;
+    --header-tools: var(--control-md);
+    --header-gap: 4px;
   }
-  .header__nav,
-  .header__cta,
-  .header__pharmacy,
-  .header__rule {
+
+  .header__cta-tail {
     display: none;
   }
-  .header__actions {
-    gap: 8px;
-  }
-  .burger {
-    display: flex;
-  }
 }
 
+@media (max-width: 374px) {
+  :root {
+    --header-gutter: 12px;
+    --header-gap: 2px;
+  }
+
+  .logo {
+    font-size: 14px;
+  }
+
+  .header__cta {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}

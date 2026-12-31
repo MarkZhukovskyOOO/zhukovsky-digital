@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import ContactForm from "../components/ContactForm.jsx";
 import Footer from "../components/Footer.jsx";
+import { CONTACTS as DIRECT_CONTACTS } from "../lib/contacts.js";
 import "./CompanyPage.css";
 
 const STATS = [
@@ -44,6 +45,7 @@ const INDUSTRIES = [
 ];
 
 const CONTACTS = [
+  ...DIRECT_CONTACTS,
   { label: "Город", value: "Краснодар" },
   { label: "Встречи", value: "Удалённо" },
 ];
@@ -158,6 +160,7 @@ export default function CompanyPage() {
                         <a
                           className="company-contact-row__value"
                           href={c.href}
+                          data-place="company"
                           {...(c.href.startsWith("http")
                             ? { target: "_blank", rel: "noreferrer" }
                             : {})}

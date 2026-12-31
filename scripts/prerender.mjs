@@ -1,11 +1,12 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { REDIRECTS, ROUTES, SITE, SITEMAP_ROUTES, publicPath, sitemapXml } from "../seo-routes.js";
-import { NOT_FOUND, PAGES, pageUrl } from "../src/seo.js";
+import { PAGES } from "../src/seo.js";
+import { checkStaticSeo } from "./check-static-seo.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
@@ -114,104 +115,6 @@ function startServer() {
   });
 }
 
-function decodeEntities(value) {
-  return value
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'");
-}
-
-function tagAttrs(raw) {
-  const attrs = {};
-  for (const match of raw.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-    attrs[match[1].toLowerCase()] = decodeEntities(match[2] ?? match[3] ?? "");
-  }
-  return attrs;
-}
-
-function pageHead(html) {
-  const head = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "")
-    .replace(/<script\b[\s\S]*?<\/script>/gi, "");
-  const titles = [...head.matchAll(/<title>([\s\S]*?)<\/title>/gi)].map((match) => decodeEntities(match[1].trim()));
-  const metas = [...head.matchAll(/<meta\b([^>]*)\/?>/gi)].map((match) => tagAttrs(match[1]));
-  const links = [...head.matchAll(/<link\b([^>]*)\/?>/gi)].map((match) => tagAttrs(match[1]));
-  const h1 = [...html.matchAll(/<h1\b/gi)].length;
-  const linksInBody = [...html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["']/gi)].map((match) => match[1]);
-  const jsonLd = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
-  return { titles, metas, links, h1, linksInBody, jsonLd };
-}
-
-function metaContent(metas, name) {
-  return metas.find((meta) => (meta.name || "").toLowerCase() === name)?.content || "";
-}
-
-function assertHtml(html, route) {
-  const page = PAGES[route];
-  const marker = MARKERS[route];
-  const parsed = pageHead(html);
-  if (!page) throw new Error(`Нет метаданных для ${route}`);
-  if (!marker || !html.includes(marker)) throw new Error(`В HTML ${route} нет текста страницы`);
-  if (parsed.h1 !== 1) throw new Error(`В HTML ${route} заголовков H1: ${parsed.h1}`);
-  if (parsed.titles.length !== 1 || parsed.titles[0] !== page.title) {
-    throw new Error(`В HTML ${route} title не совпал с реестром`);
-  }
-  if (metaContent(parsed.metas, "description") !== page.description) {
-    throw new Error(`В HTML ${route} description не совпал с реестром`);
-  }
-  const canonical = parsed.links.find((link) => link.rel === "canonical")?.href || "";
-  if (canonical !== pageUrl(route)) throw new Error(`В HTML ${route} неверный canonical: ${canonical}`);
-  const ogUrl = parsed.metas.find((meta) => meta.property === "og:url")?.content || "";
-  if (ogUrl !== pageUrl(route)) throw new Error(`В HTML ${route} неверный og:url: ${ogUrl}`);
-  for (const href of parsed.linksInBody) {
-    if (!href.startsWith("/") || href.startsWith("//")) continue;
-    const pathOnly = href.split(/[?#]/)[0];
-    if (pathOnly === "/" || /\.[a-z0-9]+$/i.test(pathOnly)) continue;
-    const key = pathOnly.endsWith("/") ? pathOnly.slice(0, -1) : pathOnly;
-    if (ROUTES.includes(key) && !pathOnly.endsWith("/")) {
-      throw new Error(`В HTML ${route} ссылка без завершающего слеша: ${href}`);
-    }
-  }
-  const robots = metaContent(parsed.metas, "robots");
-  if (page.robots) {
-    if (robots !== page.robots) throw new Error(`В HTML ${route} ожидался robots «${page.robots}», получен «${robots}»`);
-  } else if (robots.toLowerCase().includes("noindex")) {
-    throw new Error(`В HTML ${route} коммерческая страница закрыта от индексации`);
-  }
-  if (!parsed.linksInBody.some((href) => href.startsWith("/") || href.startsWith(SITE))) {
-    throw new Error(`В HTML ${route} нет внутренних ссылок`);
-  }
-  const image = page?.image?.image || "";
-  if (image && !image.startsWith(`${SITE}/og/`)) {
-    throw new Error(`В HTML ${route} картинка для соцсетей не абсолютная`);
-  }
-  const twitter = metaContent(parsed.metas, "twitter:card");
-  const ogImage = parsed.metas.find((meta) => meta.property === "og:image")?.content || "";
-  if (page.image) {
-    if (ogImage !== page.image.image) throw new Error(`В HTML ${route} нет og:image`);
-    if (twitter !== "summary_large_image") throw new Error(`В HTML ${route} нет twitter:card`);
-  }
-  if (parsed.jsonLd.length === 0) throw new Error(`В HTML ${route} нет структурированных данных`);
-  for (const block of parsed.jsonLd) JSON.parse(block);
-  if (html.includes("reveal-ready")) throw new Error(`В HTML ${route} контент скрыт анимацией без JavaScript`);
-}
-
-function assertNotFound(html) {
-  const parsed = pageHead(html);
-  if (!html.includes("Такой страницы нет")) throw new Error("В HTML 404 нет текста страницы");
-  if (parsed.h1 !== 1) throw new Error(`В HTML 404 заголовков H1: ${parsed.h1}`);
-  if (parsed.titles.length !== 1 || parsed.titles[0] !== NOT_FOUND.title) {
-    throw new Error("В HTML 404 title не совпал");
-  }
-  if (metaContent(parsed.metas, "robots") !== "noindex, nofollow") {
-    throw new Error("В HTML 404 нет noindex в meta robots");
-  }
-  if (parsed.links.some((link) => link.rel === "canonical")) {
-    throw new Error("В HTML 404 не должно быть canonical");
-  }
-}
-
 function assertSitemap(xml) {
   if (xml.includes("<lastmod>")) throw new Error("В sitemap не должно быть lastmod");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
@@ -267,9 +170,7 @@ async function capture(page, port, route) {
        иначе первый рендер (null) не совпадёт с HTML. */
     document.querySelectorAll("body > .mmenu").forEach((el) => el.remove());
   });
-  const html = await page.content();
-  assertHtml(html, route);
-  return html;
+  return page.content();
 }
 
 async function main() {
@@ -315,7 +216,6 @@ async function main() {
       { timeout: 10000 },
     );
     const notFound = await page.content();
-    assertNotFound(notFound);
 
     for (const [route, html] of htmlByRoute) {
       const file = routeFile(route);
@@ -327,7 +227,6 @@ async function main() {
     for (const route of ROUTES) {
       const file = routeFile(route);
       if (!existsSync(file)) throw new Error(`Не создан HTML для ${route}`);
-      assertHtml(await readFile(file, "utf8"), route);
     }
     if (!existsSync(join(dist, "404.html"))) throw new Error("Не создан 404.html");
 
@@ -337,8 +236,9 @@ async function main() {
     await writeFile(join(root, "public", "sitemap.xml"), xml);
     console.log(`sitemap ${SITEMAP_ROUTES.length}`);
 
+    await checkStaticSeo({ browser, dist, port, markers: MARKERS });
     for (const [from, to] of Object.entries(REDIRECTS)) {
-      console.log(`redirect ${from} -> ${to} (HTTP 301 отдаёт server.js)`);
+      console.log(`redirect ${from} -> ${to} (301 в _redirects и server.js)`);
     }
   } finally {
     await browser.close();

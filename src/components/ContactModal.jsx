@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLeadForm } from "../lib/useLeadForm.js";
 import FormConsent from "./FormConsent.jsx";
-import { track } from "../lib/track.js";
+import ContactActions from "./ContactActions.jsx";
 import "./ContactModal.css";
 
 /* Модалка «Обсудить проект» — фреймы modal-1440/768/375.
@@ -10,44 +10,56 @@ import "./ContactModal.css";
 export default function ContactModal() {
   const [open, setOpen] = useState(false);
   const [hint, setHint] = useState({ placeholder: "", note: "" });
-  const form = useLeadForm();
+  const form = useLeadForm("modal");
   const lastFocusRef = useRef(null);
   const closeBtnRef = useRef(null);
 
+  const handleOpen = useEffectEvent((event) => {
+    const detail = event.detail || {};
+    const { service_slug: service } = form.openModal(detail);
+    const title = {
+      "product-audit": "Обсудить аудит",
+      support: "Обсудить поддержку",
+      pharmacy: detail.demo ? "Запросить демонстрацию" : "Обсудить внедрение",
+    }[service];
+    setHint({ title, placeholder: detail.placeholder, note: detail.note });
+    const trigger = document.activeElement;
+    lastFocusRef.current = trigger?.closest(".mmenu") ? document.querySelector(".burger") : trigger;
+    setOpen(true);
+  });
+
   useEffect(() => {
-    const onOpen = (event) => {
-      const detail = event.detail || {};
-      form.setLeadContext({
-        service: detail.service || "",
-        page: detail.page || "",
-      });
-      setHint({
-        placeholder: detail.placeholder || "",
-        note: detail.note || "",
-      });
-      lastFocusRef.current = document.activeElement;
-      track("lead_open", {
-        page_path: detail.page || window.location.pathname,
-        service_slug: detail.service || "",
-      });
-      setOpen(true);
-    };
-    window.addEventListener("open-contact-modal", onOpen);
+    if (open) return;
+    const onOpen = (event) => handleOpen(event);
+    window.addEventListener("open-contact-modal", onOpen, { once: true });
     return () => window.removeEventListener("open-contact-modal", onOpen);
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Tab") return;
+      const first = closeBtnRef.current;
+      const last = first?.form?.querySelector(".contact-feedback__link");
+      if (!first || !last) return;
+      if (event.shiftKey ? event.target === first : event.target === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
+    // Диалог рендерится в body, вне основного дерева приложения.
+    const root = document.getElementById("root");
+    const wasInert = root.inert;
+    root.inert = true;
     document.body.style.overflow = "hidden";
     closeBtnRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      root.inert = wasInert;
       /* Вернуть фокус туда, откуда модалку открыли */
       if (lastFocusRef.current instanceof HTMLElement) {
         lastFocusRef.current.focus();
@@ -64,13 +76,13 @@ export default function ContactModal() {
       className="cmodal"
       role="dialog"
       aria-modal="true"
-      aria-label="Обсудить проект"
+      aria-labelledby="contact-modal-title"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div className="cmodal__frame">
-        <form className="cmodal__card" onSubmit={form.onSubmit}>
+        <form className="cmodal__card" method="post" action="/api/lead" onChange={form.onChange} onSubmit={form.onSubmit}>
           <button
             type="button"
             ref={closeBtnRef}
@@ -83,7 +95,7 @@ export default function ContactModal() {
             </svg>
           </button>
 
-          <h3 className="cmodal__title">Обсудить проект</h3>
+          <h3 id="contact-modal-title" className="cmodal__title">{hint.title || "Обсудить проект"}</h3>
           <p className="cmodal__sub">
             {hint.note || "Ответим в течение рабочего дня. Для первого разговора достаточно коротко описать задачу — без длинных брифов и технического задания."}
           </p>
@@ -120,11 +132,12 @@ export default function ContactModal() {
           />
 
           <div className="cmodal__label">Что нужно?</div>
-          <div className="cmodal__options">
+          <div className="cmodal__options" role="radiogroup" aria-label="Что нужно?">
             <label className={`cmodal-option${form.need === "new" ? " is-active" : ""}`}>
               <input
                 type="radio"
                 name="cmodal-need"
+                value="new"
                 checked={form.need === "new"}
                 onChange={() => form.setNeed("new")}
               />
@@ -135,6 +148,7 @@ export default function ContactModal() {
               <input
                 type="radio"
                 name="cmodal-need"
+                value="dev"
                 checked={form.need === "dev"}
                 onChange={() => form.setNeed("dev")}
               />
@@ -154,23 +168,7 @@ export default function ContactModal() {
 
           <FormConsent checked={form.consent} onChange={form.setConsent} />
 
-          <button
-            type="submit"
-            className="btn btn-primary cmodal__submit"
-            disabled={form.status === "sending"}
-          >
-            {form.status === "sending" ? "Отправляем…" : "Отправить заявку"}
-          </button>
-          {form.status === "success" && (
-            <p className="cmodal__status cmodal__status--ok" role="status">
-              Заявка отправлена. Марк свяжется с вами по указанному контакту, чтобы обсудить задачу и следующий шаг.
-            </p>
-          )}
-          {form.status === "error" && (
-            <p className="cmodal__status cmodal__status--err" role="alert">
-              {form.error}
-            </p>
-          )}
+          <ContactActions status={form.status} error={form.error} draft={form.draft} modal />
         </form>
       </div>
     </div>,

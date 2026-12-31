@@ -15,6 +15,13 @@ export function openPharmacyLead(place, eventName) {
     track(eventName, { page_path: PHARMACY_PATH, place });
   }
   window.dispatchEvent(
-    new CustomEvent("open-contact-modal", { detail: PHARMACY_LEAD }),
+    new CustomEvent("open-contact-modal", {
+      detail: {
+        ...PHARMACY_LEAD,
+        place,
+        demo: eventName === "pharmacy_demo_click",
+        plan: place === "pricing" ? "Сайт + приложение для аптечной сети" : undefined,
+      },
+    }),
   );
 }

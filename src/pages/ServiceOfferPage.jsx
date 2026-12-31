@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Footer from "../components/Footer.jsx";
@@ -21,11 +21,12 @@ function RichText({ text }) {
   });
 }
 
-function openOffer(offer, slug, place) {
-  track("service_cta_click", { service_slug: slug, place });
+function openOffer(offer, slug, place, plan) {
   window.dispatchEvent(new CustomEvent("open-contact-modal", {
     detail: {
       service: slug,
+      place,
+      plan,
       page: `/services/${slug}`,
       placeholder: offer.placeholder,
       note: offer.ctaNote,
@@ -37,11 +38,6 @@ export default function ServiceOfferPage() {
   const { slug } = useParams();
   const offer = SERVICE_OFFERS[slug];
   const [open, setOpen] = useState(0);
-
-  useEffect(() => {
-    if (!offer) return;
-    track("service_view", { service_slug: slug, page_path: `/services/${slug}` });
-  }, [offer, slug]);
 
   if (!offer) return <NotFoundPage />;
 
@@ -175,7 +171,7 @@ export default function ServiceOfferPage() {
                   <hr className="svc-plan__divider" />
                   <div className="svc-plan__term">{term}</div>
                   <div className="svc-plan__lead">{desc}</div>
-                  <button type="button" className="btn btn-block btn-ghost svc-plan__btn" onClick={() => openOffer(offer, slug, "pricing")}>
+                  <button type="button" className="btn btn-block btn-ghost svc-plan__btn" onClick={() => openOffer(offer, slug, "pricing", title)}>
                     {offer.cta}
                   </button>
                 </article>
@@ -237,7 +233,7 @@ export default function ServiceOfferPage() {
                       <span>{question}</span>
                       <i className="svc-faq__icon" aria-hidden="true" />
                     </button>
-                    <div className="svc-faq__a-wrap">
+                    <div className="svc-faq__a-wrap" inert={!isOpen}>
                       <div className="svc-faq__a-inner">
                         <p className="svc-faq__a"><RichText text={answer} /></p>
                       </div>

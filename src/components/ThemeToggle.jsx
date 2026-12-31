@@ -1,9 +1,11 @@
+import useHydrated from "../hooks/useHydrated.js";
 import { useThemeCtx } from "../theme-context.jsx";
 import "./ThemeToggle.css";
 
 export default function ThemeToggle() {
   const { theme, toggle } = useThemeCtx();
-  const isDark = theme === "dark";
+  // CSS уже применил сохранённую тему. Для атрибутов сначала повторяем HTML сборки.
+  const isDark = useHydrated() && theme === "dark";
 
   return (
     <button

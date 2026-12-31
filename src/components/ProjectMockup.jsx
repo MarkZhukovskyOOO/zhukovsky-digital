@@ -3,26 +3,35 @@ import adonisHome from "../assets/figma/adonis-glavnaya.webp";
 import adonisCatalog from "../assets/figma/adonis-katalog.webp";
 import adonisCabinet from "../assets/figma/adonis-kabinet.webp";
 import adonisMobileHome from "../assets/figma/adonis-m-glavnaya.webp";
+import adonisMobileHomeSmall from "../assets/preview/adonis-m-glavnaya.webp";
 import adonisMobileCart from "../assets/figma/adonis-m-korzina.webp";
+import adonisMobileCartSmall from "../assets/preview/adonis-m-korzina.webp";
 import adonisMobileOrder from "../assets/figma/adonis-m-zakaz.webp";
+import adonisMobileOrderSmall from "../assets/preview/adonis-m-zakaz.webp";
 import olympKlinika from "../assets/figma/olymp-klinika.webp";
 import olympNapravleniya from "../assets/figma/olymp-napravleniya.webp";
 import olympVrachi from "../assets/figma/olymp-vrachi.webp";
 import olympMobileSet from "../assets/figma/olymp-m-set.webp";
+import olympMobileSetSmall from "../assets/preview/olymp-m-set.webp";
 import olympMobileKlinika from "../assets/figma/olymp-m-klinika.webp";
+import olympMobileKlinikaSmall from "../assets/preview/olymp-m-klinika.webp";
 import olympMobileVrachi from "../assets/figma/olymp-m-vrachi.webp";
+import olympMobileVrachiSmall from "../assets/preview/olymp-m-vrachi.webp";
 import narodnayaHome from "../assets/figma/narodnaya-glavnaya.webp";
 import narodnayaCatalog from "../assets/figma/narodnaya-katalog.webp";
 import narodnayaPharmacies from "../assets/figma/narodnaya-apteki.webp";
 import narodnayaMobileHome from "../assets/figma/narodnaya-m-glavnaya.webp";
+import narodnayaMobileHomeSmall from "../assets/preview/narodnaya-m-glavnaya.webp";
 import narodnayaMobileCatalog from "../assets/figma/narodnaya-m-katalog.webp";
+import narodnayaMobileCatalogSmall from "../assets/preview/narodnaya-m-katalog.webp";
 import narodnayaMobileProduct from "../assets/figma/narodnaya-m-tovar.webp";
+import narodnayaMobileProductSmall from "../assets/preview/narodnaya-m-tovar.webp";
 import "./ProjectMockup.css";
 
 const ADONIS_PHONES = [
-  { src: adonisMobileHome, delay: 600, alt: "Главная приложения «Адонис» на телефоне" },
-  { src: adonisMobileCart, delay: 1300, alt: "Корзина «Адонис» на телефоне" },
-  { src: adonisMobileOrder, delay: 2000, alt: "Заказ «Адонис» на телефоне" },
+  { src: adonisMobileHome, small: adonisMobileHomeSmall, width: 375, alt: "Главная приложения «Адонис» на телефоне" },
+  { src: adonisMobileCart, small: adonisMobileCartSmall, width: 375, alt: "Корзина «Адонис» на телефоне" },
+  { src: adonisMobileOrder, small: adonisMobileOrderSmall, width: 375, alt: "Заказ «Адонис» на телефоне" },
 ];
 
 const ADONIS_FRAMES = [
@@ -159,9 +168,9 @@ export function MockupBrowsers({ label, screens }) {
 }
 
 const OLYMP_PHONES = [
-  { src: olympMobileSet, delay: 600, alt: "Список клиник Olymp Clinic на телефоне" },
-  { src: olympMobileKlinika, delay: 1300, alt: "Страница клиники Olymp Clinic на телефоне" },
-  { src: olympMobileVrachi, delay: 2000, alt: "Страница врачей Olymp Clinic на телефоне" },
+  { src: olympMobileSet, small: olympMobileSetSmall, width: 270, alt: "Список клиник Olymp Clinic на телефоне" },
+  { src: olympMobileKlinika, small: olympMobileKlinikaSmall, width: 273, alt: "Страница клиники Olymp Clinic на телефоне" },
+  { src: olympMobileVrachi, small: olympMobileVrachiSmall, width: 273, alt: "Страница врачей Olymp Clinic на телефоне" },
 ];
 
 function DevicePhones({ phones, label, variant }) {
@@ -216,7 +225,16 @@ function DevicePhones({ phones, label, variant }) {
                 <div className="olymp-phone__status" aria-hidden="true">
                   <span className="olymp-phone__island" />
                 </div>
-                <img src={phone.src} alt={phone.alt} draggable="false" />
+                <img
+                  src={phone.src}
+                  srcSet={`${phone.small} 200w, ${phone.src} ${phone.width}w`}
+                  sizes="(max-width: 760px) 19vw, 270px"
+                  alt={phone.alt}
+                  draggable="false"
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
+                />
               </div>
             </div>
           ))}
@@ -237,9 +255,9 @@ export function OlympPhones() {
 }
 
 const NARODNAYA_PHONES = [
-  { src: narodnayaMobileHome, delay: 600, alt: "Главная сайта «Аптека Народная» на телефоне" },
-  { src: narodnayaMobileCatalog, delay: 1300, alt: "Каталог «Аптека Народная» на телефоне" },
-  { src: narodnayaMobileProduct, delay: 2000, alt: "Карточка товара «Аптека Народная» на телефоне" },
+  { src: narodnayaMobileHome, small: narodnayaMobileHomeSmall, width: 563, alt: "Главная сайта «Аптека Народная» на телефоне" },
+  { src: narodnayaMobileCatalog, small: narodnayaMobileCatalogSmall, width: 563, alt: "Каталог «Аптека Народная» на телефоне" },
+  { src: narodnayaMobileProduct, small: narodnayaMobileProductSmall, width: 563, alt: "Карточка товара «Аптека Народная» на телефоне" },
 ];
 
 const NARODNAYA_FRAMES = [
@@ -300,17 +318,20 @@ function DeviceCarousel({ frames, label, variant }) {
     const cards = [...stage.querySelectorAll(".carousel__card")];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const slots = [...CAROUSEL_SLOTS];
-    let timers = [];
+    const timers = new Set();
     let running = false;
 
     const later = (fn, ms) => {
-      const id = window.setTimeout(fn, ms);
-      timers.push(id);
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
     };
 
     const clearTimers = () => {
       timers.forEach((id) => window.clearTimeout(id));
-      timers = [];
+      timers.clear();
     };
 
     const apply = (card, slot, instant) => {
@@ -319,7 +340,7 @@ function DeviceCarousel({ frames, label, variant }) {
       card.style.setProperty("--sc", slot === 0 ? "1" : "0.8");
       card.style.zIndex = slot === 0 ? "3" : "1";
       if (instant) {
-        card.offsetHeight;
+        void card.offsetHeight;
         card.classList.remove("is-instant");
       }
     };
@@ -329,15 +350,19 @@ function DeviceCarousel({ frames, label, variant }) {
       if (instant) card.classList.add("is-instant");
       img.style.setProperty("--sy", `${-px}px`);
       if (instant) {
-        card.offsetHeight;
+        void card.offsetHeight;
         card.classList.remove("is-instant");
       }
     };
 
+    // Записываем начальные позиции пакетом, без 12 пересчётов разметки.
     cards.forEach((card, index) => {
-      apply(card, slots[index], true);
-      setScroll(card, 0, true);
+      card.classList.add("is-instant");
+      apply(card, slots[index], false);
+      setScroll(card, 0, false);
     });
+    void stage.offsetHeight;
+    cards.forEach((card) => card.classList.remove("is-instant"));
 
     const primeLeftCard = () => {
       if (reduce.matches) return;

@@ -1,3 +1,4 @@
+import ContactActions from "./ContactActions.jsx";
 import FormConsent from "./FormConsent.jsx";
 import { useLeadForm } from "../lib/useLeadForm.js";
 
@@ -9,7 +10,7 @@ export default function ContactForm({
 
   return (
     <div className="contact-card" id="contact">
-      <form className="contact-form" onSubmit={form.onSubmit}>
+      <form className="contact-form" method="post" action="/api/lead" onChange={form.onChange} onSubmit={form.onSubmit}>
         <h3 className="contact-form__title">{title}</h3>
         <p className="contact-form__sub">{note}</p>
 
@@ -44,11 +45,12 @@ export default function ContactForm({
         />
 
         <div className="contact-form__label">Что нужно?</div>
-        <div className="contact-form__options">
+        <div className="contact-form__options" role="radiogroup" aria-label="Что нужно?">
           <label className={`option-card${form.need === "new" ? " is-active" : ""}`}>
             <input
               type="radio"
               name="need"
+              value="new"
               checked={form.need === "new"}
               onChange={() => form.setNeed("new")}
             />
@@ -59,6 +61,7 @@ export default function ContactForm({
             <input
               type="radio"
               name="need"
+              value="dev"
               checked={form.need === "dev"}
               onChange={() => form.setNeed("dev")}
             />
@@ -78,23 +81,7 @@ export default function ContactForm({
 
         <FormConsent checked={form.consent} onChange={form.setConsent} />
 
-        <button
-          type="submit"
-          className="btn btn-primary contact-form__submit"
-          disabled={form.status === "sending"}
-        >
-          {form.status === "sending" ? "Отправляем…" : "Отправить заявку"}
-        </button>
-        {form.status === "success" && (
-          <p className="contact-form__status contact-form__status--ok" role="status">
-            Заявка отправлена. Марк свяжется с вами по указанному контакту, чтобы обсудить задачу и следующий шаг.
-          </p>
-        )}
-        {form.status === "error" && (
-          <p className="contact-form__status contact-form__status--err" role="alert">
-            {form.error}
-          </p>
-        )}
+        <ContactActions status={form.status} error={form.error} draft={form.draft} />
       </form>
     </div>
   );

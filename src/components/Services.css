@@ -9,6 +9,8 @@
 
 .services__link {
   display: inline-block;
+  padding: 0;
+  min-height: 32px;
   margin-top: 16px;
   color: var(--color-text-brand);
   font-size: 15px;

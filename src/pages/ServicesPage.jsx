@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { track } from "../lib/track.js";
+import { useState } from "react";
 import { faqPageJsonLd } from "../seo.js";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
@@ -8,8 +7,11 @@ import adonisImg from "../assets/figma/adonis-cover.webp";
 import olympImg from "../assets/figma/case-olymp-cover.webp";
 import "./ServicesPage.css";
 
-const openContactModal = () =>
-  window.dispatchEvent(new CustomEvent("open-contact-modal"));
+function openContactModal(place, plan) {
+  window.dispatchEvent(new CustomEvent("open-contact-modal", {
+    detail: { service: "mobile", place, plan },
+  }));
+}
 
 const META = [
   { label: "Срок", value: "от 30 рабочих дней" },
@@ -223,10 +225,6 @@ function SectionHead({ overline, title, desc }) {
 export default function ServicesPage() {
   const [open, setOpen] = useState(0);
 
-  useEffect(() => {
-    track("service_view", { service_slug: "mobile", page_path: "/services" });
-  }, []);
-
   return (
     <>
       <main className="svc">
@@ -258,7 +256,7 @@ export default function ServicesPage() {
             <button
               type="button"
               className="btn btn-primary svc-btn-lg"
-              onClick={openContactModal}
+              onClick={() => openContactModal("hero")}
             >
               Обсудить проект
             </button>
@@ -415,7 +413,7 @@ export default function ServicesPage() {
                     className={`btn btn-block svc-plan__btn ${
                       plan.featured ? "btn-primary" : "btn-ghost"
                     }`}
-                    onClick={openContactModal}
+                    onClick={() => openContactModal("pricing", plan.eyebrow)}
                   >
                     Оценить мой проект
                   </button>
@@ -490,7 +488,7 @@ export default function ServicesPage() {
                       <span>{item.q}</span>
                       <i className="svc-faq__icon" aria-hidden="true" />
                     </button>
-                    <div className="svc-faq__a-wrap">
+                    <div className="svc-faq__a-wrap" inert={!isOpen}>
                       <div className="svc-faq__a-inner">
                         <p className="svc-faq__a">{item.a}</p>
                       </div>

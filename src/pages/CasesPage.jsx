@@ -5,14 +5,6 @@ import { useState } from "react";
 import { AdonisMockup, NarodnayaPhones, OlympPhones } from "../components/ProjectMockup.jsx";
 import "./CasesPage.css";
 
-const FILTERS = [
-  "Все кейсы",
-  "Мобильные приложения",
-  "Сайты и веб-сервисы",
-  "Личные кабинеты",
-  "Аудит и развитие",
-];
-
 const CASES = [
   {
     media: <AdonisMockup />,
@@ -36,6 +28,8 @@ const CASES = [
     categories: ["Сайты и веб-сервисы"],
   },
 ];
+
+const FILTERS = ["Все кейсы", ...new Set(CASES.flatMap((item) => item.categories ?? []))];
 
 export default function CasesPage() {
   const [activeFilter, setActiveFilter] = useState(FILTERS[0]);
@@ -66,7 +60,7 @@ export default function CasesPage() {
         {/* Cases Grid Section */}
         <section className="cases-list">
           <div className="container">
-            <div className="cases-filters" aria-label="Фильтры кейсов">
+            <div className="cases-filters" role="group" aria-label="Фильтры кейсов">
               {FILTERS.map((label) => (
                 <button
                   type="button"
@@ -87,7 +81,7 @@ export default function CasesPage() {
                 const inner = (
                   <>
                     <div className="cases-card__media">{c.media}</div>
-                    <h3 className="cases-card__title">{c.title}</h3>
+                    <h2 className="cases-card__title">{c.title}</h2>
                     <p className="cases-card__desc">{c.desc}</p>
                   </>
                 );

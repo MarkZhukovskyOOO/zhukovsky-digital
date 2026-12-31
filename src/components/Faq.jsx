@@ -30,7 +30,7 @@ export default function Faq() {
                     <span>{item.q}</span>
                     <i className="faq__icon" aria-hidden="true" />
                   </button>
-                  <div className="faq__a-wrap">
+                  <div className="faq__a-wrap" inert={!isOpen}>
                     <div className="faq__a-inner">
                       <p className="faq__a">{item.a}</p>
                     </div>

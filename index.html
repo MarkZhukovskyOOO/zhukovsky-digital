@@ -8,6 +8,12 @@
       /* Тема применяется до отрисовки — без мигания. */
       (function () {
         try {
+          /* Уведомление занимает место на телефоне. Скрываем его до первого кадра,
+             если выбор уже сохранён. Саму Метрику подключает только track.js. */
+          var analytics = localStorage.getItem("zd-analytics");
+          if (analytics === "denied" || analytics === "granted") {
+            document.documentElement.dataset.analyticsSaved = "";
+          }
           var q = new URLSearchParams(location.search).get("theme");
           var saved = localStorage.getItem("theme");
           /* По умолчанию — светлая тема. Системную не наследуем;

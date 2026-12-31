@@ -36,16 +36,13 @@ function IconCompany() {
     </svg>
   );
 }
-function openContactModal() {
-  window.dispatchEvent(new CustomEvent("open-contact-modal"));
-}
-
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const dropRef = useRef(null);
   const dropBtnRef = useRef(null);
+  const burgerRef = useRef(null);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -85,7 +82,10 @@ export default function Header() {
 
   const path = normalizePath(pathname);
   const servicesActive = Boolean(path && path.startsWith("/services"));
-  const discuss = path === PHARMACY_PATH ? () => openPharmacyLead() : openContactModal;
+  function discuss(place) {
+    if (path === PHARMACY_PATH) return openPharmacyLead(place);
+    window.dispatchEvent(new CustomEvent("open-contact-modal", { detail: { place } }));
+  }
 
   return (
     <header className={`header${scrolled ? " is-scrolled" : ""}`}>
@@ -174,11 +174,14 @@ export default function Header() {
           <button
             type="button"
             className="btn btn-primary header__cta"
-            onClick={discuss}
+            onClick={() => discuss("header")}
+            aria-label="Обсудить проект"
           >
-            Обсудить проект
+            <span>Обсудить<span className="header__cta-tail"> проект</span></span>
           </button>
           <button
+            type="button"
+            ref={burgerRef}
             className={`burger${menuOpen ? " is-open" : ""}`}
             aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
             aria-expanded={menuOpen}
@@ -191,15 +194,17 @@ export default function Header() {
         </div>
       </div>
 
-      <MobileMenu
-        open={menuOpen}
-        services={SERVICE_NAV}
-        onClose={() => setMenuOpen(false)}
-        onContact={() => {
-          setMenuOpen(false);
-          discuss();
-        }}
-      />
+      {menuOpen && (
+        <MobileMenu
+          trigger={burgerRef}
+          services={SERVICE_NAV}
+          onClose={() => setMenuOpen(false)}
+          onContact={() => {
+            setMenuOpen(false);
+            discuss("menu");
+          }}
+        />
+      )}
     </header>
   );
 }

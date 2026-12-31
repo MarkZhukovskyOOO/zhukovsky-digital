@@ -1,3 +1,11 @@
+.project-case__website {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  margin-top: 8px;
+  gap: 6px;
+}
+
 .case-stage {
   position: relative;
   width: 100%;
@@ -91,6 +99,7 @@
 }
 
 .project-case__highlight-title {
+  overflow-wrap: anywhere;
   color: var(--color-text-brand);
   font-size: clamp(22px, 2.2vw, 32px);
   font-weight: 600;
@@ -439,6 +448,7 @@
   }
 
   .project-case .case-fact {
+    overflow-wrap: anywhere;
     padding-top: 16px;
     padding-right: 0;
   }

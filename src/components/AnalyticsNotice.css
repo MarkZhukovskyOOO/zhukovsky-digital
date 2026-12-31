@@ -1,3 +1,7 @@
+html[data-analytics-saved] .analytics-notice {
+  display: none;
+}
+
 .analytics-notice {
   position: fixed;
   z-index: 35;
@@ -79,20 +83,18 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 560px) {
+/* В потоке между шапкой и контентом. Высота зависит от переносов текста. */
+@media (max-width: 1024px) {
   .analytics-notice {
     position: static;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    z-index: auto;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
+    margin: 8px var(--gutter);
     max-width: none;
     gap: 10px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .analytics-notice__text {
@@ -100,17 +102,24 @@
     line-height: 1.45;
   }
 
-  .analytics-notice__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    gap: 4px;
+  .analytics-notice .btn {
+    height: auto;
+    min-height: 40px;
+    white-space: normal;
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .analytics-notice {
+    flex-direction: column;
+    align-items: stretch;
+    margin-inline: 12px;
+    gap: 6px;
   }
 
-  .analytics-notice .btn {
-    width: 100%;
-    height: 28px;
-    padding-inline: 10px;
-    font-size: 12px;
+  .analytics-notice__actions {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 6px;
   }
 }

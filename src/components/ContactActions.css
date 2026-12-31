@@ -1,0 +1,68 @@
+.contact-feedback {
+  margin-top: 8px;
+  text-align: center;
+  scroll-margin-block: 16px;
+}
+.contact-feedback__copy {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.contact-feedback__copy .btn {
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding-inline: 12px;
+  font-size: 14px;
+  white-space: normal;
+}
+.contact-feedback__email {
+  margin-inline: 8px;
+}
+.contact-feedback__email,
+.contact-feedback__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: var(--tap-min);
+  font-size: 14px;
+  color: var(--color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Длинные подсказки и кнопка отправки помещаются даже на узких экранах. */
+.contact-card,
+.contact-form,
+.cmodal__frame,
+.cmodal__card,
+.contact-form__row,
+.cmodal__row {
+  min-width: 0;
+}
+.contact-form .contact-form__submit,
+.cmodal__card .cmodal__submit {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-xl);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 375px) {
+  .contact-form input[name="contact"][type="text"],
+  .cmodal__card input[name="contact"][type="text"] {
+    padding-inline: 12px;
+  }
+  .contact-form input::placeholder,
+  .cmodal__card input::placeholder {
+    font-size: 14px;
+  }
+  .contact-form textarea[name="message"],
+  .cmodal__card textarea[name="message"] {
+    min-height: 174px;
+  }
+}
+@media (max-width: 335px) {
+  .contact-form input[name="contact"]::placeholder {
+    font-size: 13px;
+  }
+}
