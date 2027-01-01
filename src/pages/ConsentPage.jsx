@@ -25,7 +25,8 @@ export default function ConsentPage() {
                 <p className="policy__section-body" key={paragraph}>
                   {paragraph.startsWith("Для приёма и доставки") ? (
                     <>
-                      <LegalText text="Для приёма и доставки используются инфраструктура Timeweb Cloud, почта Timeweb и личный чат Оператора с Telegram-ботом. Условия передачи и сроки обработки описаны в " />
+                      <LegalText text={paragraph} />
+                      {" Условия передачи и сроки обработки описаны в "}
                       <Link to="/policy/">политике обработки персональных данных</Link>
                       .
                     </>

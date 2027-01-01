@@ -3,8 +3,11 @@ import { CONSENT_VERSION } from "../content/legal.js";
 import { normalizePath, ROUTES } from "../seo.js";
 import { serviceSlugFromPath, track } from "./track.js";
 
-// Публичный адрес включается явно после проверки доставки. Токена бота в сборке нет.
-const LEAD_ENDPOINT = import.meta.env.VITE_USE_YANDEX_LEADS === "true"
+// Боевой сайт на Timeweb статический. Локальные и тестовые сборки не отправляют
+// заявки в рабочий Telegram. Из браузера вызывается только публичная функция.
+const USE_CLOUD = import.meta.env.PROD && window.location.origin === "https://zhukovsky-digital.com"
+  && import.meta.env.VITE_USE_YANDEX_LEADS !== "false";
+const LEAD_ENDPOINT = USE_CLOUD
   ? "https://functions.yandexcloud.net/d4e0lfb2km7o98o183er"
   : "/api/lead";
 
@@ -87,7 +90,12 @@ export function useLeadForm(formType = "inline") {
       consent,
       consentVersion: CONSENT_VERSION,
     };
-    const problem = validateLead(payload);
+    // Облачная функция выводит в Telegram только известные ей поля.
+    // Включаем название тарифа в текст, сохраняя отдельные поля для аналитики.
+    const delivery = payload.plan && USE_CLOUD
+      ? { ...payload, message: `Тариф: ${payload.plan}\n\n${payload.message}` }
+      : payload;
+    const problem = validateLead(payload, delivery);
     if (problem) {
       setStatus("error");
       setError(problem);
@@ -110,7 +118,10 @@ export function useLeadForm(formType = "inline") {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(delivery),
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
         signal: controller.signal,
       });
       const type = response.headers.get("content-type") || "";
@@ -181,11 +192,19 @@ export function useLeadForm(formType = "inline") {
   };
 }
 
-function validateLead(payload) {
+function validateLead(payload, delivery) {
   if (!payload.name) return "Укажите имя.";
   if (!payload.contact) return "Укажите телефон, почту или Telegram.";
   if (payload.need !== "new" && payload.need !== "dev") return "Выберите, что нужно.";
   if (!payload.message) return "Коротко опишите задачу.";
+  if (payload.name.length > 80) return "Сократите имя до 80 символов.";
+  if (payload.company.length > 120) return "Сократите название компании до 120 символов.";
+  if (payload.contact.length > 120) return "Оставьте один контакт длиной до 120 символов.";
+  const limit = 2000 - (delivery.message.length - payload.message.length);
+  if (payload.message.length > limit) return `Сократите описание задачи до ${limit} символов.`;
+  if (new TextEncoder().encode(JSON.stringify(delivery)).length > 8000) {
+    return "Заявка слишком большая. Сократите описание или отправьте его по почте.";
+  }
   if (payload.consent !== true || payload.consentVersion !== CONSENT_VERSION) {
     return "Подтвердите согласие на обработку данных, чтобы отправить заявку.";
   }
