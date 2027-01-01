@@ -169,6 +169,9 @@ async function checkHostingFiles(dist) {
   const rules = (await readFile(join(dist, "_redirects"), "utf8")).split(/\r?\n/).map((s) => s.trim().split(/\s+/));
   for (const [from, to] of Object.entries(REDIRECTS)) {
     assert.ok(ROUTES.some((route) => publicPath(route) === to), `Неизвестная цель редиректа: ${to}`);
+    const fallback = await readFile(join(dist, from, "index.html"), "utf8");
+    assert.ok(fallback.includes(`<meta http-equiv="refresh" content="0; url=${to}">`), `Нет HTML-редиректа для ${from}`);
+    assert.ok(fallback.includes(`<link rel="canonical" href="${SITE}${to}">`), `Неверная цель canonical для ${from}`);
     for (const alias of [from, publicPath(from)]) {
       assert.deepEqual(rules.find(([path]) => path === alias), [alias, to, "301"], `Нет 301 для ${alias}`);
     }

@@ -139,6 +139,29 @@ function routeFile(route) {
   return route === "/" ? join(dist, "index.html") : join(dist, route, "index.html");
 }
 
+// Статический хостинг может игнорировать _redirects для адресов со слешем.
+// Сохраняем метки перехода в браузере, без JS достаточно мгновенного refresh.
+async function writeRedirect(from, to) {
+  if (ROUTES.includes(from) || !ROUTES.some((route) => publicPath(route) === to)) {
+    throw new Error(`Некорректный редирект ${from} → ${to}`);
+  }
+  const file = routeFile(from);
+  await mkdir(join(file, ".."), { recursive: true });
+  await writeFile(file, `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Страница переехала — Zhukovsky Digital</title>
+  <link rel="canonical" href="${SITE}${to}">
+  <script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>
+  <meta http-equiv="refresh" content="0; url=${to}">
+</head>
+<body><a href="${to}">Открыть страницу по новому адресу</a></body>
+</html>
+`);
+}
+
 async function capture(page, port, route) {
   const response = await page.goto(`http://127.0.0.1:${port}${publicPath(route)}`, {
     waitUntil: "networkidle0",
@@ -236,10 +259,11 @@ async function main() {
     await writeFile(join(root, "public", "sitemap.xml"), xml);
     console.log(`sitemap ${SITEMAP_ROUTES.length}`);
 
-    await checkStaticSeo({ browser, dist, port, markers: MARKERS });
     for (const [from, to] of Object.entries(REDIRECTS)) {
-      console.log(`redirect ${from} -> ${to} (301 в _redirects и server.js)`);
+      await writeRedirect(from, to);
+      console.log(`redirect ${from} -> ${to} (301 в _redirects и server.js, HTML для статического хостинга)`);
     }
+    await checkStaticSeo({ browser, dist, port, markers: MARKERS });
   } finally {
     await browser.close();
     await new Promise((resolve, reject) => {
